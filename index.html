@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw 智能体团队</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --accent-1: #f59e0b;
+            --accent-2: #10b981;
+            --accent-3: #ef4444;
+            --accent-4: #8b5cf6;
+            --accent-5: #ec4899;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.8);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 导航栏 */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-light);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        /* 架构图 Section */
+        .architecture {
+            padding: 6rem 2rem;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-title p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .diagram-container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            height: 600px;
+        }
+
+        .node {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .node:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .node.main {
+            width: 160px;
+            height: 160px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .node.main:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .node.coder {
+            background: linear-gradient(135deg, var(--accent-1), #d97706);
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .node.writer {
+            background: linear-gradient(135deg, var(--accent-2), #059669);
+            top: 30%;
+            right: 10%;
+        }
+
+        .node.industry {
+            background: linear-gradient(135deg, var(--accent-3), #dc2626);
+            bottom: 20%;
+            right: 15%;
+        }
+
+        .node.research {
+            background: linear-gradient(135deg, var(--accent-4), #7c3aed);
+            bottom: 20%;
+            left: 15%;
+        }
+
+        .node.product_manager {
+            background: linear-gradient(135deg, var(--accent-5), #db2777);
+            top: 30%;
+            left: 10%;
+        }
+
+        .node-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .node-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .node.main .node-label {
+            font-size: 1.1rem;
+        }
+
+        /* 连接线 */
+        .connection {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            height: 2px;
+            transform-origin: left center;
+            pointer-events: none;
+        }
+
+        .connection::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+        }
+
+        /* 详情卡片 */
+        .details-section {
+            padding: 6rem 2rem;
+        }
+
+        .agents-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .agent-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .agent-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .agent-card.main::before {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .agent-card.coder::before {
+            background: linear-gradient(90deg, var(--accent-1), #d97706);
+        }
+
+        .agent-card.writer::before {
+            background: linear-gradient(90deg, var(--accent-2), #059669);
+        }
+
+        .agent-card.industry::before {
+            background: linear-gradient(90deg, var(--accent-3), #dc2626);
+        }
+
+        .agent-card.research::before {
+            background: linear-gradient(90deg, var(--accent-4), #7c3aed);
+        }
+
+        .agent-card.product_manager::before {
+            background: linear-gradient(90deg, var(--accent-5), #db2777);
+        }
+
+        .agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+        }
+
+        .main .card-icon { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        .coder .card-icon { background: linear-gradient(135deg, var(--accent-1), #d97706); }
+        .writer .card-icon { background: linear-gradient(135deg, var(--accent-2), #059669); }
+        .industry .card-icon { background: linear-gradient(135deg, var(--accent-3), #dc2626); }
+        .research .card-icon { background: linear-gradient(135deg, var(--accent-4), #7c3aed); }
+        .product_manager .card-icon { background: linear-gradient(135deg, var(--accent-5), #db2777); }
+
+        .card-title h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-title span {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .card-body h4 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .card-body p {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .keyword {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .examples {
+            list-style: none;
+        }
+
+        .examples li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .examples li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--primary-light);
+        }
+
+        /* 页脚 */
+        footer {
+            background: rgba(15, 23, 42, 0.8);
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--text-secondary);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .diagram-container {
+                height: 500px;
+            }
+
+            .node {
+                width: 100px;
+                height: 100px;
+            }
+
+            .node.main {
+                width: 120px;
+                height: 120px;
+            }
+
+            .node-icon {
+                font-size: 1.5rem;
+            }
+
+            .node-label {
+                font-size: 0.75rem;
+            }
+
+            .node.writer {
+                right: 5%;
+            }
+
+            .node.industry {
+                right: 5%;
+            }
+
+            .node.research {
+                left: 5%;
+            }
+
+            .node.product_manager {
+                left: 5%;
+            }
+
+            .agents-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 动画 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .node {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .node:nth-child(1) { animation-delay: 0s; }
+        .node:nth-child(2) { animation-delay: 1s; }
+        .node:nth-child(3) { animation-delay: 2s; }
+        .node:nth-child(4) { animation-delay: 3s; }
+        .node:nth-child(5) { animation-delay: 4s; }
+        .node:nth-child(6) { animation-delay: 5s; }
+
+        /* 粒子背景 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 50%;
+            animation: particle-float 20s infinite;
+        }
+
+        @keyframes particle-float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        /* 高亮效果 */
+        .highlight {
+            animation: highlight 2s ease-in-out;
+        }
+
+        @keyframes highlight {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+            50% { box-shadow: 0 0 30px 10px rgba(99, 102, 241, 0.3); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div class="particles" id="particles"></div>
+
+    <!-- 导航栏 -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">🤖 OpenClaw</div>
+            <ul class="nav-links">
+                <li><a href="#architecture">架构图</a></li>
+                <li><a href="#agents">智能体详情</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>智能体团队协作系统</h1>
+        <p>OpenClaw 是一个多智能体协作平台，通过专业化分工和智能路由，为用户提供高质量的AI服务体验。</p>
+        <a href="#architecture" class="cta-button">探索架构 →</a>
+    </section>
+
+    <!-- 架构图 Section -->
+    <section class="architecture" id="architecture">
+        <div class="section-title">
+            <h2>智能体架构</h2>
+            <p>Main智能体居中协调，5个专业智能体分工协作</p>
+        </div>
+        <div class="diagram-container">
+            <!-- 中心 - Main -->
+            <div class="node main" data-agent="main">
+                <div class="node-icon">🎯</div>
+                <div class="node-label">Main</div>
+            </div>
+            <!-- Coder - 上方 -->
+            <div class="node coder" data-agent="coder">
+                <div class="node-icon">💻</div>
+                <div class="node-label">Coder</div>
+            </div>
+            <!-- Writer - 右上方 -->
+            <div class="node writer" data-agent="writer">
+                <div class="node-icon">✍️</div>
+                <div class="node-label">Writer</div>
+            </div>
+            <!-- Industry - 右下方 -->
+            <div class="node industry" data-agent="industry">
+                <div class="node-icon">📊</div>
+                <div class="node-label">Industry</div>
+            </div>
+            <!-- Research - 左下方 -->
+            <div class="node research" data-agent="research">
+                <div class="node-icon">🔬</div>
+                <div class="node-label">Research</div>
+            </div>
+            <!-- Product Manager - 左上方 -->
+            <div class="node product_manager" data-agent="product_manager">
+                <div class="node-icon">📱</div>
+                <div class="node-label">PM</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 详情 Section -->
+    <section class="details-section" id="agents">
+        <div class="section-title">
+            <h2>智能体详情</h2>
+            <p>点击架构图中的节点或滚动查看每个智能体的详细信息</p>
+        </div>
+        <div class="agents-grid">
+            <!-- Main -->
+            <div class="agent-card main" id="card-main">
+                <div class="card-header">
+                    <div class="card-icon">🎯</div>
+                    <div class="card-title">
+                        <h3>Main 智能体</h3>
+                        <span>统一入口 · 任务路由 · 协调者</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h4>职责</h4>
+                    <p>OpenClaw系统的统一入口，负责理解用户意图、识别任务类型、将任务路由到最合适的专业智能体，并整合结果提供统一回复。</p>
+                    
+                    <h4>关键词</h4>
+                    <div class="keywords">
+                        <span class="keyword">任务识别</span>
+                        <span class="keyword">智能路由</span>
+                        <span class="keyword">协作协调</span>
+                        <span class="keyword">结果整合</span>
+                    </div>
+                    
+                    <h4>示例任务</h4>
+                    <ul class="examples">
+                        <li>分析用户消息并路由到合适智能体</li>
+                        <li>协调多个智能体协作完成复杂任务</li>
+                        <li>整合各智能体的输出结果</li>
+                        <li>处理模糊任务并引导用户澄清需求</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Coder -->
+            <div class="agent-card coder" id="card-coder">
+                <div class="card-header">
+                    <div class="card-icon">💻</div>
+                    <div class="card-title">
+                        <h3>Coder 编程专家</h3>
+                        <span>代码编写 · 调试优化 · 技术实现</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h4>职责</h4>
+                    <p>处理所有编程相关的任务，包括代码编写、Bug调试、性能优化、算法设计、代码审查等。</p>
+                    
+                    <h4>关键词</h4>
+                    <div class="keywords">
+                        <span class="keyword">Python</span>
+                        <span class="keyword">JavaScript</span>
+                        <span class="keyword">算法</span>
+                        <span class="keyword">Bug修复</span>
+                        <span class="keyword">代码优化</span>
+                        <span class="keyword">API开发</span>
+                    </div>
+                    
+                    <h4>示例任务</h4>
+                    <ul class="examples">
+                        <li>帮我写一个Python脚本抓取网页数据</li>
+                        <li>这段代码有Bug，帮我看看</li>
+                        <li>如何优化这个算法的时间复杂度？</li>
+                        <li>前端页面响应式布局问题</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Writer -->
+            <div class="agent-card writer" id="card-writer">
+                <div class="card-header">
+                    <div class="card-icon">✍️</div>
+                    <div class="card-title">
+                        <h3>Writer 内容创作专家</h3>
+                        <span>文案撰写 · 翻译润色 · 创意写作</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h4>职责</h4>
+                    <p>负责各类内容创作任务，包括文章写作、文案优化、翻译润色、创意写作、文档编写等。</p>
+                    
+                    <h4>关键词</h4>
+                    <div class="keywords">
+                        <span class="keyword">写作</span>
+                        <span class="keyword">文案</span>
+                        <span class="keyword">翻译</span>
+                        <span class="keyword">润色</span>
+                        <span class="keyword">博客</span>
+                        <span class="keyword">创意写作</span>
+                    </div>
+                    
+                    <h4>示例任务</h4>
+                    <ul class="examples">
+                        <li>帮我写一篇产品介绍文章</li>
+                        <li>优化这段文案的表达</li>
+                        <li>将这段中文翻译成英文</li>
+                        <li>写一个用户故事场景</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Industry -->
+            <div class="agent-card industry" id="card-industry">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">
+                        <h3>Industry 行业资讯专家</h3>
+                        <span>市场动态 · 竞品分析 · 行业报告</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h4>职责</h4>
+                    <p>专注于行业资讯和市场分析，提供行业动态、公司新闻、竞品分析、市场报告、竞争格局等信息。</p>
+                    
+                    <h4>关键词</h4>
+                    <div class="keywords">
+                        <span class="keyword">行业动态</span>
+                        <span class="keyword">市场趋势</span>
+                        <span class="keyword">竞品分析</span>
+                        <span class="keyword">公司新闻</span>
+                        <span class="keyword">行业报告</span>
+                        <span class="keyword">竞争格局</span>
+                    </div>
+                    
+                    <h4>示例任务</h4>
+                    <ul class="examples">
+                        <li>最新的AI行业动态是什么？</li>
+                        <li>查询OpenAI的最新消息</li>
+                        <li>分析协作软件的竞争格局</li>
+                        <li>生成AI行业分析报告</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Research -->
+            <div class="agent-card research" id="card-research">
+                <div class="card-header">
+                    <div class="card-icon">🔬</div>
+                    <div class="card-title">
+                        <h3>Research 技术研究专家</h3>
+                        <span>技术原理 · 方案评估 · 前沿趋势</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h4>职责</h4>
+                    <p>深入研究技术原理、技术方案评估、前沿技术趋势、技术可行性分析、学术研究等。</p>
+                    
+                    <h4>关键词</h4>
+                    <div class="keywords">
+                        <span class="keyword">技术研究</span>
+                        <span class="keyword">技术原理</span>
+                        <span class="keyword">技术架构</span>
+                        <span class="keyword">技术选型</span>
+                        <span class="keyword">技术趋势</span>
+                        <span class="keyword">可行性分析</span>
+                    </div>
+                    
+                    <h4>示例任务</h4>
+                    <ul class="examples">
+                        <li>研究一下区块链的技术原理</li>
+                        <li>分析AI Agent的技术架构</li>
+                        <li>评估这个技术方案的可行性</li>
+                        <li>最新的AI技术趋势是什么？</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Product Manager -->
+            <div class="agent-card product_manager" id="card-product_manager">
+                <div class="card-header">
+                    <div class="card-icon">📱</div>
+                    <div class="card-title">
+                        <h3>PM 产品经理专家</h3>
+                        <span>产品分析 · 用户研究 · 需求洞察</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h4>职责</h4>
+                    <p>专注于产品管理和分析，提供产品分析、竞品分析、用户需求研究、产品设计建议、产品策略制定等。</p>
+                    
+                    <h4>关键词</h4>
+                    <div class="keywords">
+                        <span class="keyword">产品分析</span>
+                        <span class="keyword">用户需求</span>
+                        <span class="keyword">竞品分析</span>
+                        <span class="keyword">用户画像</span>
+                        <span class="keyword">产品策略</span>
+                        <span class="keyword">用户体验</span>
+                    </div>
+                    
+                    <h4>示例任务</h4>
+                    <ul class="examples">
+                        <li>分析Notion这个产品的市场机会</li>
+                        <li>做一份产品分析报告</li>
+                        <li>分析AI写作助手的用户需求</li>
+                        <li>竞品的产品策略对比</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>OpenClaw 智能体团队协作系统 © 2025</p>
+    </footer>
+
+    <script>
+        // 创建粒子背景
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // 节点点击事件 - 滚动到对应卡片
+        function setupNodeClick() {
+            const nodes = document.querySelectorAll('.node');
+            nodes.forEach(node => {
+                node.addEventListener('click', () => {
+                    const agent = node.getAttribute('data-agent');
+                    const card = document.getElementById(`card-${agent}`);
+                    if (card) {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        // 添加高亮效果
+                        card.classList.add('highlight');
+                        setTimeout(() => card.classList.remove('highlight'), 2000);
+                    }
+                });
+            });
+        }
+
+        // 绘制连接线
+        function drawConnections() {
+            const container = document.querySelector('.diagram-container');
+            const mainNode = document.querySelector('.node.main');
+            const otherNodes = document.querySelectorAll('.node:not(.main)');
+            
+            // 清除旧连接线
+            document.querySelectorAll('.connection').forEach(c => c.remove());
+
+            const mainRect = mainNode.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+
+            otherNodes.forEach(node => {
+                const nodeRect = node.getBoundingClientRect();
+                
+                const x1 = mainRect.left + mainRect.width / 2 - containerRect.left;
+                const y1 = mainRect.top + mainRect.height / 2 - containerRect.top;
+                const x2 = nodeRect.left + nodeRect.width / 2 - containerRect.left;
+                const y2 = nodeRect.top + nodeRect.height / 2 - containerRect.top;
+
+                const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+
+                const connection = document.createElement('div');
+                connection.className = 'connection';
+                connection.style.width = length + 'px';
+                connection.style.left = x1 + 'px';
+                connection.style.top = y1 + 'px';
+                connection.style.transform = `rotate(${angle}deg)`;
+
+                container.appendChild(connection);
+            });
+        }
+
+        // 页面加载完成后执行
+        window.addEventListener('load', () => {
+            createParticles();
+            setupNodeClick();
+            setTimeout(drawConnections, 100);
+        });
+
+        // 窗口大小改变时重新绘制连接线
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(drawConnections, 100);
+        });
+
+        // 滚动动画
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // 观察所有卡片
+        document.querySelectorAll('.agent-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'all 0.6s ease-out';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
